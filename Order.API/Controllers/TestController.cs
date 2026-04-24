@@ -1,27 +1,26 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Order.API.Services;
-
-namespace Order.API.Controllers;
+﻿using MediatR;
+using Microsoft.AspNetCore.Mvc;
+using Order.API.Application.Requests;
 
 [ApiController]
-[Route("api/test")]
+[Route("api/[controller]")]
 public class TestController : ControllerBase
 {
-    private readonly UserService _userService;
+    private readonly IMediator _mediator;
 
-    public TestController(UserService userService)
+    public TestController(IMediator mediator)
     {
-        _userService = userService;
+        _mediator = mediator;
     }
 
     [HttpGet("{userId}")]
-    public async Task<IActionResult> Test(Guid userId)
+    public async Task<IActionResult> Get(Guid userId)
     {
-        var exists = await _userService.UserExists(userId);
+        var result = await _mediator.Send(new TestRequest
+        {
+            UserId = userId
+        });
 
-        if (!exists)
-            return NotFound("Usuário não existe");
-
-        return Ok("Usuário existe");
+        return Ok(result);
     }
 }
