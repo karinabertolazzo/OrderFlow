@@ -1,4 +1,5 @@
 using Order.API.Services;
+using MediatR;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,6 +14,9 @@ builder.Services.AddHttpClient<UserService>(client =>
 {
     client.BaseAddress = new Uri("https://localhost:7116");
 });
+
+builder.Services.AddMediatR(cfg =>
+    cfg.RegisterServicesFromAssembly(typeof(Program).Assembly));
 
 var app = builder.Build();
 
